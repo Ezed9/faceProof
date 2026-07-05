@@ -167,7 +167,8 @@ training variance (3 re-splits/retrains), while the bootstrap CI quantifies eval
 variance over images *within the seed-13 run* (2000 resamples) — the CI is not computed across seeds.
 We report cross-gen AUROC as the primary metric rather than the in-dist−cross-gen *gap*: the gap conflates
 baseline in-distribution strength (a weak baseline shows a small gap and looks deceptively robust).
-See `reports/figures/crossgen_auroc.png`.
+
+![Cross-generator AUROC by condition — strong in-dist/SD, below-chance on modern T2I](figures/crossgen_auroc.png)
 
 ### 7.2 Master table: four detectors × five generators
 
@@ -198,8 +199,8 @@ Chance = 0.50. (Master markdown table also at `reports/table_auroc.md`.)
   0.907 on SD v1.4, the collapse is **generator-driven** (2022 diffusion detectable; 2024 T2I not),
   and end-to-end fine-tuning (C2) does not rescue it. The failure is **universal across detector
   design** (frozen CLIP/ResNet, fine-tuned ResNet, DCT frequency). "Below chance" is now
-  **CI-backed** for seven cells (hardening run; 2000-resample bootstrap, seed 13): every tested CI
-  sits entirely below 0.44 —
+  **CI-backed** for seven cells (hardening run, [`hardening_checks.md`](hardening_checks.md);
+  2000-resample bootstrap, seed 13): every tested CI sits entirely below 0.44 —
 
   | Condition | Generator | AUROC | 95% CI |
   |---|---|:---:|:---:|
@@ -217,8 +218,10 @@ Chance = 0.50. (Master markdown table also at `reports/table_auroc.md`.)
 
 ### 7.3 Robustness (RQ2 / H2)
 
-All conditions degrade as JPEG quality drops (`reports/figures/robustness_jpeg.png`): a graceful
-decline to ~q30, then a **cliff at q ≤ 10**. CLIP is more robust than ResNet at every quality level;
+All conditions degrade as JPEG quality drops: a graceful
+decline to ~q30, then a **cliff at q ≤ 10**.
+
+![AUROC vs JPEG quality — graceful decline then a cliff at q ≤ 10](figures/robustness_jpeg.png) CLIP is more robust than ResNet at every quality level;
 at q = 10 the roles invert (CLIP cross-gen ≈ 0.82 exceeds ResNet in-distribution ≈ 0.69, and ResNet on
 SD falls to ≈ 0.64, a near-failure regime). The low-quality tail is single-seed and noisy (a small
 CLIP/SD bump at q10 is noise, not a real effect). Only JPEG is reported; resize/blur/noise are
@@ -235,9 +238,11 @@ recompute balanced for a fair comparison):
 | C1 ResNet | 0.162 → 0.047 | 0.203 → 0.053 (T ≈ 7.9) |
 
 CLIP is near-perfectly calibrated in-distribution but ~12× worse on the unseen generator **while AUROC
-stays ≈ 0.9** — it becomes *confidently wrong*, not merely inaccurate. Reliability diagrams
-(`reports/figures/reliability.png`) show confident "real" calls on SD fakes (predicted ≈ 0 →
-~27% actually synthetic) vs a near-diagonal in-distribution. Crucially, temperature scaling fit
+stays ≈ 0.9** — it becomes *confidently wrong*, not merely inaccurate. Reliability diagrams show
+confident "real" calls on SD fakes (predicted ≈ 0 → ~27% actually synthetic) vs a near-diagonal
+in-distribution:
+
+![Reliability diagrams — near-diagonal in-distribution vs miscalibrated on the unseen generator](figures/reliability.png) Crucially, temperature scaling fit
 in-distribution **fixes in-distribution ECE but not the shift-induced miscalibration for CLIP**
 (0.239 → 0.226). This is the security-reliability headline: the calibration that makes the detector
 trustworthy in the lab does not survive the generator shift an attacker exploits. (Balanced ECE also
@@ -245,8 +250,10 @@ at `reports/table_calibration.md`.)
 
 ### 7.5 System overview
 
-`reports/figures/system_diagram.png` shows the pipeline: compression-matched preprocessing → frozen
-feature extraction (CLIP / ResNet) → logistic probe → AUROC / EER / ECE across generators.
+![System diagram — compression-matched preprocessing, frozen features, probe, metrics](figures/system_diagram.png)
+
+The pipeline: compression-matched preprocessing → frozen feature extraction (CLIP / ResNet) →
+logistic probe → AUROC / EER / ECE across generators.
 
 ## 8. Threats to validity
 
@@ -256,7 +263,8 @@ feature extraction (CLIP / ResNet) → logistic probe → AUROC / EER / ECE acro
   intermediate (matching the reals' origin) and re-scores the saved seed-13 probes. **The below-chance
   collapse survives the control**: matched AUROC stays far below 0.5 on every generator (C4 CLIP: SDXL
   0.310→0.289, Flux 0.411→0.379, DALL·E 3 0.343→0.335; C1 ResNet: 0.304→0.310, 0.273→0.283,
-  0.182→0.192) — if anything CLIP drops slightly under matching. So resolution asymmetry is **not** the
+  0.182→0.192) — if anything CLIP drops slightly under matching (full table:
+  [`ablation_resolution.md`](ablation_resolution.md)). So resolution asymmetry is **not** the
   cause; the collapse is generator-driven. This is consistent with the asymmetry being *constant*
   across the SD (≈0.9) and T2I (below-chance) evaluations. The ablation controls for *this one*
   artifact — it does not exclude every non-generator explanation (see the next threat).
