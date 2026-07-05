@@ -29,12 +29,13 @@ training-free detectors by Zhou & Wang (2026, arXiv:2606.20488), and below-50%-*
 for supervised detectors by Petrželková & Čech (2024) and Wu et al. (CCS 2024).
 
 **Q2. "Below chance" or just "near chance" dressed up? Give the numbers and CIs.**
-Values range 0.17–0.48. We should say "below chance" only where it's clearly separated from 0.5.
-The deep ones are unambiguous (C1 DALL·E3 0.182, C2 DALL·E3 0.170). The borderline ones (C2 SDXL
-0.484) we should call "at/near chance," not "below chance." **Honesty gap to concede:** the T2I
-numbers are single-seed with no bootstrap CI (unlike H1). We report them as a strong directional
-finding and explicitly flag that the *most surprising* number is the one without multi-seed
-confirmation (see Q13).
+Values range 0.17–0.48, and the hardening run added **2000-resample bootstrap 95% CIs — every tested
+cell sits entirely below 0.44**: C4 SDXL 0.310 [0.292, 0.330], Flux 0.411 [0.392, 0.432], DALL·E 3
+0.343 [0.321, 0.367]; C1 0.304 [0.285, 0.323], 0.273 [0.255, 0.292], 0.182 [0.164, 0.200]; C2
+DALL·E 3 0.170 [0.152, 0.188]. So "below chance" is statistically supported per-cell, not a
+single-point reading. The untested borderline value (C2 SDXL 0.484) we still call "at chance."
+**Remaining concession:** these CIs cover evaluation-sampling noise within the seed-13 models;
+training-seed variance is still single-run for T2I (only H1 has 3 seeds).
 
 **Q3. What actually explains it?**
 We *infer* (not prove) a mechanism from adjacent literature: detectors learn generator-specific
@@ -186,6 +187,13 @@ pipeline, so *something* generator-linked changed between 2022- and 2024-era mod
 security point — for an enrollment screen the distinction doesn't matter operationally: an attacker
 submits whatever the newest generator produces, content and all, and the control confidently passes
 it. The scientific mechanism narrows; the security conclusion doesn't.
+**Related nuance (frequency domain):** a DCT+SVM fit directly on each real-vs-T2I pair reaches
+0.74–0.86 CV accuracy (Flux 0.858, above our 0.80 gate). Fit on the cross-pair itself, that probe
+detects *any* distributional difference — genuine generator fingerprints included — so it is not
+automatically leakage; it demonstrates in-domain signal exists (Ricker's retraining result in
+miniature) that the StyleGAN-trained detectors fail to *transfer* to. For Flux we disclose that
+residual pipeline differences may contribute; the detectors' below-chance direction shows they are
+not exploiting whatever separates the distributions.
 
 ---
 

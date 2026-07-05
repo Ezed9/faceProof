@@ -125,7 +125,16 @@ compression/resolution cannot become a label proxy.
 **Leakage check.** Before trusting any result we ran a DCT log-spectrum + SVM probe on real vs
 StyleGAN crops (~500/class). It scored **near chance** — a frequency-only shortcut cannot separate the
 classes — confirming compression matching held and downstream results are not a preprocessing
-artifact.
+artifact. A follow-up hardening run applied the same probe to held-out reals vs the *T2I* crops
+(5-fold CV, 500/class): DALL·E 3 0.761, SDXL 0.738, **Flux 0.858**. Interpretation matters here:
+unlike the training-pair check, this probe is fit *on the cross-distribution pair itself*, so it picks
+up any real difference — including genuine generator fingerprints (Frank et al. 2020), which is
+expected signal, not leakage. It shows in-domain frequency signal *exists* to separate T2I fakes from
+reals (consistent with Ricker et al.'s retraining result) even though the StyleGAN-trained detectors
+score below chance on the same pairs — the failure is **transfer**, not absence of signal. For Flux
+(above our 0.80 gate) we cannot exclude that residual low-level pipeline differences contribute; note
+however the detectors' *below-chance direction* means they are not exploiting any such artifact to
+flag fakes (see §8).
 
 **Splits.** Source/identity-disjoint; unseen generators are **test-only**. Manifest and splits are
 built at seed 13 so they are identical across notebooks.
@@ -188,8 +197,23 @@ Chance = 0.50. (Master markdown table also at `reports/table_auroc.md`.)
   ≈ 0.000 (it is ~100% sure they are real). Because the *same* probes, reals, and preprocessing yield
   0.907 on SD v1.4, the collapse is **generator-driven** (2022 diffusion detectable; 2024 T2I not),
   and end-to-end fine-tuning (C2) does not rescue it. The failure is **universal across detector
-  design** (frozen CLIP/ResNet, fine-tuned ResNet, DCT frequency). We call values clearly separated
-  from 0.5 "below chance" (e.g., 0.170–0.343); borderline values (C2 SDXL 0.484) are "at chance."
+  design** (frozen CLIP/ResNet, fine-tuned ResNet, DCT frequency). "Below chance" is now
+  **CI-backed** for seven cells (hardening run; 2000-resample bootstrap, seed 13): every tested CI
+  sits entirely below 0.44 —
+
+  | Condition | Generator | AUROC | 95% CI |
+  |---|---|:---:|:---:|
+  | C4 CLIP | SDXL | 0.310 | [0.292, 0.330] |
+  | C4 CLIP | Flux | 0.411 | [0.392, 0.432] |
+  | C4 CLIP | DALL·E 3 | 0.343 | [0.321, 0.367] |
+  | C1 ResNet | SDXL | 0.304 | [0.285, 0.323] |
+  | C1 ResNet | Flux | 0.273 | [0.255, 0.292] |
+  | C1 ResNet | DALL·E 3 | 0.182 | [0.164, 0.200] |
+  | C2 fine-tuned | DALL·E 3 | 0.170 | [0.152, 0.188] |
+
+  The untested borderline value (C2 SDXL 0.484) we still call "at chance." These CIs quantify
+  evaluation-sampling uncertainty within the seed-13 models; training-seed variance remains
+  single-run for T2I (see §8).
 
 ### 7.3 Robustness (RQ2 / H2)
 
@@ -247,9 +271,16 @@ feature extraction (CLIP / ResNet) → logistic probe → AUROC / EER / ECE acro
   changed between 2022- and 2024-era models; and the *security* conclusion is unaffected either way —
   whatever the cause, the control confidently passes exactly the images an attacker would submit.
   Only the mechanistic interpretation narrows.
-- **Single-seed for the surprising claim.** The below-chance T2I numbers, the calibration numbers, and
-  C2 are single-seed; only H1 carries multi-seed + bootstrap CIs. The most surprising result is the
-  one without multi-seed confirmation — stated plainly.
+- **Single-seed for the surprising claim (partially mitigated).** The below-chance T2I cells now
+  carry 2000-resample bootstrap 95% CIs (all entirely below 0.44 — §7.2), so evaluation-sampling
+  noise is excluded; but they remain **single training seed** (only H1 has 3-seed training variance),
+  and the calibration numbers and C2 are likewise single-run.
+- **Flux frequency separability.** The real-vs-Flux DCT probe scored 0.858 (above our 0.80 gate;
+  DALL·E 3 0.761, SDXL 0.738). Fit on the cross-pair itself, this conflates genuine generator
+  fingerprints with any residual pipeline difference, so it is a disclosed caveat for Flux
+  specifically — while also demonstrating (per Ricker et al.) that in-domain discriminative signal
+  exists that the StyleGAN-trained detectors fail to *transfer* to; their below-chance direction shows
+  they are not exploiting whatever separates the distributions.
 - **Subset size / n.** Core evaluations use a ~6k/class subset; DALL·E 3 has n = 1123 (the noisiest
   cell). The universal collapse across three generators and four detectors does not hinge on any single
   cell.

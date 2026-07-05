@@ -32,10 +32,10 @@ The app multiplies the logit by `1/T` before the sigmoid. Without a temperature 
 
 `models/probes/c4_clip_temperature.json`
 ```json
-{"T": <value>}
+{"T": 1.6832}
 ```
-where `<value>` is the temperature `fit_temperature(...)` returns for **C4 on the in-distribution
-validation set** in notebook `06_calibration` (the one that took in-dist ECE 0.020 → 0.009). Note this
+This file already exists on Drive (`MyDrive/faceproof/models/probes/`) — `notebooks/hardening_checks.ipynb`
+fit it on the validation split (val ECE 0.0130 → 0.0063); just copy it into the Space. Note this
 only calibrates *in-distribution*: our H3 finding is that in-dist temperature scaling does **not** fix
 CLIP's over-confidence under generator shift — the reliability note in the UI says so.
 
