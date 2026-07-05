@@ -85,6 +85,19 @@ Fill in one row per run. This is your research notebook — keep it current.
 - Found: **below-chance collapse is NOT a resolution artifact** — matched AUROC stays far below 0.5 on every generator (CLIP if anything slightly lower under matching). Resolution asymmetry ruled out as the cause; collapse is generator-driven. Saved to `reports/ablation_resolution.md` (Drive).
 - Blocking: single seed (reuses seed-13 probes); diagnostic only — does not touch frozen `results.csv`. ✅
 
+### Hardening checks (2026-07-02, Colab GPU) — `notebooks/hardening_checks.ipynb`; frozen results.csv untouched
+- Done: (1) DCT+SVM leakage probe, held-out real vs T2I crops (5-fold CV, 500/class): DALL-E3 0.761,
+  SDXL 0.738, **Flux 0.858** (above 0.80 gate — disclosed caveat; probe fit on the cross-pair itself,
+  so it conflates generator fingerprints with residual pipeline differences). (2) Bootstrap 95% CIs
+  (2000×, seed 13) on T2I cells — ALL entirely below 0.44: C4 SDXL 0.310 [0.292,0.330] / Flux 0.411
+  [0.392,0.432] / DALL-E3 0.343 [0.321,0.367]; C1 0.304 [0.285,0.323] / 0.273 [0.255,0.292] / 0.182
+  [0.164,0.200]; C2 DALL-E3 0.170 [0.152,0.188]. (3) CLIP temperature refit on val: **T=1.6832**
+  (val ECE 0.0130→0.0063), saved to Drive `models/probes/c4_clip_temperature.json` for the demo.
+- Found: "below chance" is now CI-backed per-cell (was single-point); the in-domain DCT separability
+  (0.74–0.86) alongside below-chance transfer supports the Ricker-style reading — signal exists, the
+  StyleGAN-trained detectors fail to transfer to it, and are not exploiting any low-level artifact.
+- Blocking: T2I cells remain single training seed; Flux frequency caveat disclosed in report §5/§8. ✅
+
 ### Council review fixes (2026-07-02) — code/doc only, no numbers changed
 - Done: fixed ECE bin-edge in `src/metrics.py` (first bin now includes p=0.0 exactly; previously
   predictions underflowing to 0.0 were silently excluded — asymmetric vs p=1.0, which was included).
