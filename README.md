@@ -65,10 +65,14 @@ Recommended: run on free Google Colab (T4) or Kaggle (P100). Cache features to D
 Full schedule: see `../Execution_Plan_2weeks.md`.
 
 ## Status
-**Experiments complete (Days 1–10); report + demo in progress (Days 11–14).** All four detector
-conditions evaluated across five generators, with a robustness sweep, calibration audit, multi-seed
-runs, bootstrap CIs, and figures. Full log: [`experiments.md`](experiments.md); write-up:
-[`reports/report.md`](reports/report.md); reproduction setup: [`SETUP.md`](SETUP.md).
+**Complete.** All four detector conditions evaluated across five generators, with a robustness sweep,
+calibration audit, multi-seed runs, bootstrap CIs, hardening checks, and a resolution ablation.
+Full log: [`experiments.md`](experiments.md); write-up: [`reports/report.md`](reports/report.md);
+reproduction setup: [`SETUP.md`](SETUP.md).
+
+**🔴 Live demo:** [huggingface.co/spaces/sundae24/faceproof_web](https://huggingface.co/spaces/sundae24/faceproof_web)
+— upload a face (or click an example). It flags StyleGAN/SD-era fakes and *confidently passes modern
+T2I fakes as real* — which is the finding, not a bug.
 
 ### Headline results (trained on one GAN family — StyleGAN; seed 13 unless noted)
 - **RQ1 / H1 — CLIP generalizes better to a *near* unseen generator (SD v1.4):** frozen CLIP (C4)
