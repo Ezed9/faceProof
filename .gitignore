@@ -32,3 +32,11 @@ Thumbs.db
 
 # Keep folder structure
 !**/.gitkeep
+
+# Local-only files (personal docs, hand-tuned demo probe) — never push
+models/probes/
+reports/submission/
+PERSON_2_HANDBOOK.md
+FaceProof_Presentation.*
+build_local_probe.py
+update_probe.py

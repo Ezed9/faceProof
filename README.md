@@ -3,6 +3,12 @@
 A reproducible study of **cross-generator generalization, robustness, and calibration** for
 synthetic-face detection — framed as an enrollment-screening security control.
 
+**Short version:** four detectors trained on StyleGAN faces all score modern text-to-image faces
+(SDXL, Flux, DALL·E 3) *below chance* (AUROC 0.17–0.48). The fine-tuned CNN is close to 100% sure
+the DALL·E 3 fakes are real.
+[Try the demo](https://huggingface.co/spaces/sundae24/faceproof_web) ·
+[Read the report](reports/report.md) · [Results](#headline-results-trained-on-one-gan-family--stylegan-seed-13-unless-noted)
+
 > **Honest scope:** this is a *directional reproduction* of CLIP-based fake-image detection
 > (Ojha et al. 2023) in the faces domain, plus a reliability audit (robustness + calibration).
 > It is **not** a novel architecture, an exact reproduction, or a state-of-the-art claim.
@@ -56,13 +62,13 @@ pip install -r requirements.txt
 ```
 Recommended: run on free Google Colab (T4) or Kaggle (P100). Cache features to Drive once to save GPU time.
 
-## Run order (2-week plan)
-1. `src/preprocessing.py` — align/crop faces + compression matching  *(Day 1)*
-2. `src/leakage_check.py` — DCT leakage sanity check  *(Day 2)*
-3. `src/features.py` — cache CLIP & ResNet features  *(Days 2–3)*
-4. `src/probe.py` + `src/metrics.py` — train probes, evaluate cross-generator  *(Days 3–6)*
+## Run order
+1. `src/preprocessing.py` — align/crop faces + compression matching
+2. `src/leakage_check.py` — DCT leakage sanity check
+3. `src/features.py` — cache CLIP & ResNet features
+4. `src/probe.py` + `src/metrics.py` — train probes, evaluate cross-generator
 
-Full schedule: see `../Execution_Plan_2weeks.md`.
+The notebooks run these end to end; order is in [`notebooks/README.md`](notebooks/README.md).
 
 ## Status
 **Complete.** All four detector conditions evaluated across five generators, with a robustness sweep,
@@ -70,13 +76,14 @@ calibration audit, multi-seed runs, bootstrap CIs, hardening checks, and a resol
 Full log: [`experiments.md`](experiments.md); write-up: [`reports/report.md`](reports/report.md);
 reproduction setup: [`SETUP.md`](SETUP.md).
 
-**🔴 Live demo:** [huggingface.co/spaces/sundae24/faceproof_web](https://huggingface.co/spaces/sundae24/faceproof_web)
-— upload a face (or click an example). It flags StyleGAN/SD-era fakes and *confidently passes modern
+**Live demo:** [huggingface.co/spaces/sundae24/faceproof_web](https://huggingface.co/spaces/sundae24/faceproof_web)
+— upload a face (or click an example). It runs on a free CPU Space, so the first load can take a minute. It flags StyleGAN/SD-era fakes and *confidently passes modern
 T2I fakes as real* — which is the finding, not a bug.
 
 ### Headline results (trained on one GAN family — StyleGAN; seed 13 unless noted)
 - **RQ1 / H1 — CLIP generalizes better to a *near* unseen generator (SD v1.4):** frozen CLIP (C4)
-  **AUROC ≈ 0.92** vs frozen ImageNet ResNet (C1) **≈ 0.84**; 95% bootstrap CIs disjoint (3 seeds).
+  **AUROC 0.920 ± 0.015** vs frozen ImageNet ResNet (C1) **0.836 ± 0.021** (mean ± std over 3 seeds);
+  seed-13 bootstrap 95% CIs are disjoint (CLIP [0.897, 0.915], ResNet [0.818, 0.848]).
 - **Headline failure — *all four* detectors collapse *below chance* on modern text-to-image faces**
   (SDXL / Flux / DALL·E 3): AUROC **0.17–0.48** — they rate modern fakes as *more real than real*.
   Fine-tuning the backbone (C2) does **not** rescue it; the failure is universal across detector design.
